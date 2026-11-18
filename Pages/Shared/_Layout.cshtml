@@ -17,13 +17,13 @@
             @if (User.IsInRole(RoleNames.Cashier) || User.IsInRole(RoleNames.Admin))
             {
                 <a asp-page="/Cashier/Index">Thu ngân</a>
+                <a asp-page="/Cashier/Revenue">Báo cáo doanh thu</a>
+                <a asp-page="/Cashier/Inventory">Kho</a>
             }
             @if (User.IsInRole(RoleNames.Admin))
             {
                 <a asp-page="/Account/Register">Tạo tài khoản</a>
                 <a asp-page="/Admin/QrCodes">Mã QR bàn</a>
-                <a asp-page="/Admin/Revenue">Báo cáo doanh thu</a>
-                <a asp-page="/Admin/Inventory">Kho</a>
             }
         </nav>
         <div class="who">
