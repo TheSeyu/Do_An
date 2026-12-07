@@ -33,6 +33,15 @@
             </form>
         </div>
     </header>
+    <script>
+        // Đo chiều cao thật của thanh menu (điện thoại có thể xuống 2 dòng) để phần khác không bị che
+        (() => {
+            const bar = document.querySelector('.topbar');
+            const set = () => document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+            new ResizeObserver(set).observe(bar);
+            set();
+        })();
+    </script>
 }
     @RenderBody()
     @await RenderSectionAsync("Scripts", required: false)

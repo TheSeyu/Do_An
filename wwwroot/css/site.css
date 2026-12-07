@@ -28,9 +28,15 @@ h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .4rem; font-weight: 700;
 .small { font-size: .875rem; margin-top: 1.25rem; }
 
 /* ---------- Thanh trên cùng ---------- */
+/* Dính ở đầu màn hình khi cuộn. --topbar-h (chiều cao thật, do _Layout đo) dùng để
+   các phần dính khác và chỗ cuộn tới #... không bị thanh này che. */
+:root { --topbar-h: 0px; }
+html { scroll-padding-top: calc(var(--topbar-h) + .75rem); }
 .topbar {
+    position: sticky; top: 0; z-index: 40;
     display: flex; align-items: center; gap: 1.5rem;
     padding: .75rem 1.5rem; background: #fff; border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(27, 42, 54, .06);
 }
 .brand { font-weight: 700; color: var(--blue); text-decoration: none; font-size: 1.1rem; }
 .topbar nav { flex: 1; }
@@ -212,7 +218,7 @@ h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .4rem; font-weight: 700;
 .hint { font-size: .875rem; color: var(--ink-soft); margin: .5rem 0; }
 
 .update-bar {
-    position: sticky; top: .5rem; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    position: sticky; top: calc(var(--topbar-h) + .5rem); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     margin-bottom: 1rem; padding: .6rem .9rem; border-radius: 10px;
     background: var(--amber-50); color: var(--amber); border: 1px solid #f0c98a; font-weight: 600;
 }
@@ -431,6 +437,7 @@ h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .4rem; font-weight: 700;
 .stock-table th:nth-child(3) { width: 10%; }
 .stock-table th:nth-child(4) { width: 14%; }
 .stock-table td:first-child { overflow-wrap: anywhere; }
+.stock-table .num { white-space: nowrap; }
 .stock-msg { margin: .35rem 0 0; font-size: .85rem; font-weight: 600; color: #1e5634; }
 .stock-msg-error { color: var(--danger); }
 .stock-actions { text-align: right; padding-top: .3rem; padding-bottom: .3rem; }
@@ -454,7 +461,11 @@ h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .4rem; font-weight: 700;
     .side-title { margin: 0; }
     .auth-form { padding: 1.75rem 1.5rem; }
     .grid-2, .role-grid { grid-template-columns: 1fr; }
-    .topbar { flex-wrap: wrap; gap: .75rem; }
+    /* Thanh menu gọn 2 hàng: tên + đăng xuất ở trên, các mục ở dưới (vuốt ngang nếu dài) */
+    .topbar { flex-wrap: wrap; gap: .4rem .75rem; padding: .5rem 1rem; }
+    .topbar nav { order: 3; flex: 1 0 100%; gap: 1rem; overflow-x: auto; white-space: nowrap; padding-bottom: .15rem; }
+    .who { margin-left: auto; }
+    .who .btn { padding: .4rem .8rem; }
     .cashier { padding: 1rem; }
     .stats { grid-template-columns: 1fr 1fr; }
     .cashier-grid { grid-template-columns: 1fr; }
@@ -468,7 +479,9 @@ h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .4rem; font-weight: 700;
     .report-head { flex-direction: column; }
     .ranked li { grid-template-columns: 1fr; gap: .2rem; }
     .chart-y, .chart-plot { height: 180px; }
-    .stock-table { display: block; overflow-x: auto; }
+    /* Bảng kho giữ đủ rộng, vuốt ngang trong khung thay vì bóp chữ */
+    .stock-group { overflow-x: auto; }
+    .stock-table { min-width: 640px; }
     .stock-add { width: 4.5rem; }
     .tile-name { font-size: 1.2rem; }
     .pay-form .btn { margin-left: 0; width: 100%; }
