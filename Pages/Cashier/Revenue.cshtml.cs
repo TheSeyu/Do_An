@@ -4,10 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using RestaurantOrder.Data;
 using RestaurantOrder.Models;
 
-namespace RestaurantOrder.Pages.Admin;
+namespace RestaurantOrder.Pages.Cashier;
 
 /// <summary>
-/// Báo cáo doanh thu cho Quản lý (chính sách "AdminOnly" khai báo trong Program.cs).
+/// Báo cáo doanh thu cho Thu ngân và Quản lý (chính sách "CashierOnly" khai báo trong Program.cs).
 /// Doanh thu tính theo thời điểm thu tiền (Payments.PaidAt), không theo lúc khách đặt đơn.
 /// </summary>
 public class RevenueModel : PageModel

@@ -1,5 +1,5 @@
 @page
-@model RestaurantOrder.Pages.Admin.RevenueModel
+@model RestaurantOrder.Pages.Cashier.RevenueModel
 @using System.Globalization
 @using RestaurantOrder.Models
 @{
@@ -27,7 +27,7 @@
         <nav class="presets">
             @foreach (var (key, label) in RevenueModel.Presets)
             {
-                <a asp-page="/Admin/Revenue" asp-route-range="@key" class="preset @(Model.Range == key ? "active" : "")"
+                <a asp-page="/Cashier/Revenue" asp-route-range="@key" class="preset @(Model.Range == key ? "active" : "")"
                    aria-current="@(Model.Range == key ? "true" : null)">@label</a>
             }
         </nav>

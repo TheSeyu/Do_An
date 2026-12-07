@@ -1,5 +1,5 @@
 @page
-@model RestaurantOrder.Pages.Admin.InventoryModel
+@model RestaurantOrder.Pages.Cashier.InventoryModel
 @using RestaurantOrder.Data
 @{
     ViewData["Title"] = "Kho";
@@ -35,8 +35,8 @@
 
     <div class="inventory-toolbar">
         <nav class="presets" aria-label="Lọc món">
-            <a asp-page="/Admin/Inventory" class="preset @(Model.Filter is null ? "active" : "")">Tất cả</a>
-            <a asp-page="/Admin/Inventory" asp-route-filter="low"
+            <a asp-page="/Cashier/Inventory" class="preset @(Model.Filter is null ? "active" : "")">Tất cả</a>
+            <a asp-page="/Cashier/Inventory" asp-route-filter="low"
                class="preset @(Model.Filter == "low" ? "active" : "")">Sắp hết / hết hàng</a>
         </nav>
         <p class="hint">Nhập kho: gõ số phần ở cột bên phải rồi bấm <strong>Nhập</strong>. Gõ số âm (ví dụ −3) để trừ khi kiểm kê thấy thiếu.</p>

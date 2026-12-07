@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using RestaurantOrder.Data;
 using RestaurantOrder.Models;
 
-namespace RestaurantOrder.Pages.Admin;
+namespace RestaurantOrder.Pages.Cashier;
 
 /// <summary>
 /// Kho: xem số phần còn lại của từng món; mỗi dòng có ô nhập kho và nút ngừng bán / bán lại
-/// (chính sách "AdminOnly" khai báo trong Program.cs).
+/// (Thu ngân và Quản lý, chính sách "CashierOnly" khai báo trong Program.cs).
 /// </summary>
 public class InventoryModel : PageModel
 {
