@@ -17,6 +17,7 @@
             @if (User.IsInRole(RoleNames.Cashier) || User.IsInRole(RoleNames.Admin))
             {
                 <a asp-page="/Cashier/Index">Thu ngân</a>
+                <a asp-page="/Cashier/Orders">Lịch sử đơn</a>
                 <a asp-page="/Cashier/Revenue">Báo cáo doanh thu</a>
                 <a asp-page="/Cashier/Inventory">Kho</a>
             }

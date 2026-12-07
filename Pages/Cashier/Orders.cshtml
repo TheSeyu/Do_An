@@ -1,0 +1,184 @@
+@page
+@model RestaurantOrder.Pages.Cashier.OrdersModel
+@using System.Globalization
+@using RestaurantOrder.Models
+@{
+    ViewData["Title"] = "Lịch sử đơn";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var dayName = vi.TextInfo.ToTitleCase(Model.Day.ToString("dddd", vi));
+    var dateRoute = Model.Day.ToString("yyyy-MM-dd");
+    var statusRoute = Model.Status is null ? null : ((int)Model.Status).ToString();
+    var filters = new (OrderStatus? Status, string Label)[]
+    {
+        (null, "Tất cả"), (OrderStatus.Pending, "Chờ xác nhận"), (OrderStatus.Confirmed, "Chờ thanh toán"),
+        (OrderStatus.Paid, "Đã thanh toán"), (OrderStatus.Rejected, "Bị từ chối"), (OrderStatus.Cancelled, "Đã hủy")
+    };
+}
+
+<main class="page page-wide orders-page">
+    <header class="report-head">
+        <div>
+            <h1>Lịch sử đơn</h1>
+            <p class="muted">
+                @(Model.IsToday ? "Hôm nay, " : "")@dayName, @Model.Day.ToString("dd/MM/yyyy") · tính theo giờ khách đặt đơn
+            </p>
+        </div>
+    </header>
+
+    <form method="get" class="day-picker" aria-label="Chọn ngày">
+        <a asp-page="/Cashier/Orders" asp-route-date="@Model.Day.AddDays(-1).ToString("yyyy-MM-dd")"
+           asp-route-status="@statusRoute" asp-route-q="@Model.Q" class="btn btn-ghost btn-sm">◀ Hôm trước</a>
+        <label for="Date" class="sr-only">Ngày</label>
+        <input type="date" id="Date" name="date" value="@dateRoute" max="@DateTime.Today.ToString("yyyy-MM-dd")"
+               onchange="this.form.submit()" />
+        @if (Model.Status is not null)
+        {
+            <input type="hidden" name="status" value="@statusRoute" />
+        }
+        @if (Model.Q is not null)
+        {
+            <input type="hidden" name="q" value="@Model.Q" />
+        }
+        @if (Model.IsToday)
+        {
+            <span class="btn btn-ghost btn-sm is-disabled" aria-disabled="true">Hôm sau ▶</span>
+        }
+        else
+        {
+            <a asp-page="/Cashier/Orders" asp-route-date="@Model.Day.AddDays(1).ToString("yyyy-MM-dd")"
+               asp-route-status="@statusRoute" asp-route-q="@Model.Q" class="btn btn-ghost btn-sm">Hôm sau ▶</a>
+            <a asp-page="/Cashier/Orders" class="btn btn-primary btn-sm">Về hôm nay</a>
+        }
+        <noscript><button type="submit" class="btn btn-primary btn-sm">Xem</button></noscript>
+    </form>
+
+    <section class="stats report-stats" aria-label="Tổng quan trong ngày">
+        <div class="stat">
+            <span class="stat-label">Tổng số đơn</span>
+            <strong class="stat-value">@Model.TotalOrders</strong>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Đã thanh toán</span>
+            <strong class="stat-value">@Format.Money(Model.PaidAmount)</strong>
+            <span class="stat-sub">@Model.Count(OrderStatus.Paid) đơn</span>
+        </div>
+        <div class="stat @(Model.Count(OrderStatus.Pending) + Model.Count(OrderStatus.Confirmed) > 0 ? "stat-alert" : "")">
+            <span class="stat-label">Đang chờ xử lý</span>
+            <strong class="stat-value">@(Model.Count(OrderStatus.Pending) + Model.Count(OrderStatus.Confirmed))</strong>
+            <span class="stat-sub">@Model.Count(OrderStatus.Pending) chờ xác nhận · @Model.Count(OrderStatus.Confirmed) chờ thanh toán</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Không thu được tiền</span>
+            <strong class="stat-value">@(Model.Count(OrderStatus.Rejected) + Model.Count(OrderStatus.Cancelled))</strong>
+            <span class="stat-sub">@Model.Count(OrderStatus.Rejected) bị từ chối · @Model.Count(OrderStatus.Cancelled) đã hủy</span>
+        </div>
+    </section>
+
+    <div class="orders-toolbar">
+        <nav class="presets" aria-label="Lọc theo trạng thái">
+            @foreach (var (status, label) in filters)
+            {
+                var count = status is null ? Model.TotalOrders : Model.Count(status.Value);
+                <a asp-page="/Cashier/Orders" asp-route-date="@dateRoute" asp-route-q="@Model.Q"
+                   asp-route-status="@(status is null ? null : ((int)status).ToString())"
+                   class="preset @(Model.Status == status ? "active" : "")"
+                   aria-current="@(Model.Status == status ? "true" : null)">@label <span class="preset-count">@count</span></a>
+            }
+        </nav>
+        <form method="get" class="orders-search" role="search">
+            <input type="hidden" name="date" value="@dateRoute" />
+            @if (Model.Status is not null)
+            {
+                <input type="hidden" name="status" value="@statusRoute" />
+            }
+            <label for="q" class="sr-only">Tìm mã đơn hoặc bàn</label>
+            <input type="search" id="q" name="q" value="@Model.Q" placeholder="Tìm mã đơn hoặc bàn" />
+            <button type="submit" class="btn btn-ghost btn-sm">Tìm</button>
+        </form>
+    </div>
+
+    <section class="card report-card orders-card">
+        @if (Model.Orders.Count == 0)
+        {
+            <p class="empty">
+                @(Model.TotalOrders == 0 ? "Chưa có đơn nào trong ngày này." : "Không có đơn nào khớp bộ lọc.")
+            </p>
+        }
+        else
+        {
+            <table class="data-table orders-table">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Giờ đặt</th>
+                        <th>Bàn</th>
+                        <th>Món</th>
+                        <th class="num">Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Xử lý</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var o in Model.Orders)
+                {
+                    <tr>
+                        <td>
+                            @if (o.TableSession.EndedAt is null)
+                            {
+                                <a asp-page="/Cashier/Index" asp-route-table="@o.TableSession.TableId" asp-fragment="order-@o.Id"
+                                   class="order-code" title="Mở trên màn hình thu ngân">@o.Code</a>
+                            }
+                            else
+                            {
+                                <strong>@o.Code</strong>
+                            }
+                        </td>
+                        <td>@o.CreatedAt.ToString("HH:mm")</td>
+                        <td>@o.TableSession.Table.Name</td>
+                        <td>
+                            <details class="order-items">
+                                <summary>@o.Items.Sum(i => i.Quantity) món</summary>
+                                <ul>
+                                    @foreach (var i in o.Items)
+                                    {
+                                        <li>@i.Quantity × @i.MenuItem.Name <span class="muted-inline">@Format.Money(i.UnitPrice * i.Quantity)</span></li>
+                                    }
+                                </ul>
+                                @if (!string.IsNullOrEmpty(o.CustomerNote))
+                                {
+                                    <p class="muted-inline">Ghi chú: @o.CustomerNote</p>
+                                }
+                            </details>
+                        </td>
+                        <td class="num"><strong>@Format.Money(o.TotalAmount)</strong></td>
+                        <td><span class="status status-@((int)o.Status)">@o.Status.ToText()</span></td>
+                        <td class="order-handled">
+                            @switch (o.Status)
+                            {
+                                case OrderStatus.Paid when o.Payment is not null:
+                                    <span>@o.Payment.Method.ToText() · @o.Payment.PaidAt.ToString("HH:mm")</span>
+                                    <span class="muted-inline">@o.Payment.Cashier.FullName</span>
+                                    break;
+                                case OrderStatus.Rejected:
+                                    <span class="reject-text">@(o.RejectReason?.Content + (string.IsNullOrEmpty(o.RejectNote) ? "" : " – " + o.RejectNote))</span>
+                                    <span class="muted-inline">@o.HandledBy?.FullName</span>
+                                    break;
+                                case OrderStatus.Confirmed:
+                                    <span>Đã xác nhận @o.HandledAt?.ToString("HH:mm")</span>
+                                    <span class="muted-inline">@o.HandledBy?.FullName</span>
+                                    break;
+                                case OrderStatus.Cancelled:
+                                    <span class="muted-inline">Hủy khi giải phóng bàn</span>
+                                    break;
+                                default:
+                                    <span class="muted-inline">Chờ thu ngân xác nhận</span>
+                                    break;
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+</main>
